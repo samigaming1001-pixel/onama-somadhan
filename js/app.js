@@ -92,14 +92,19 @@ async function openComments(postId, text) {
   $("commentsList").innerHTML = "লোড হচ্ছে...";
   openM("detailModal");
 
-  const r = await fetch(
-    `${API}/comments?post_id=eq.${encodeURIComponent(postId)}&select=id,body,created_at&order=created_at.asc`,
-    { headers: H }
-  );
-  const rows = await r.json();
-  $("commentsList").innerHTML = Array.isArray(rows) && rows.length
-    ? rows.map((c) => `<div class="comment-item">${esc(c.body)}</div>`).join("")
-    : `<div class="empty-state">এখনো কোনো কমেন্ট নেই।</div>`;
+  try {
+    const r = await fetch(
+      `${API}/comments?post_id=eq.${encodeURIComponent(postId)}&select=*&order=created_at.asc`,
+      { headers: H }
+    );
+    const rows = await r.json();
+    if (!r.ok) throw new Error(rows?.message || `HTTP ${r.status}`);
+    $("commentsList").innerHTML = Array.isArray(rows) && rows.length
+      ? rows.map((c) => `<div class="comment-item">${esc(c.body ?? c.content ?? "")}</div>`).join("")
+      : `<div class="empty-state">এখনো কোনো কমেন্ট নেই।</div>`;
+  } catch (err) {
+    $("commentsList").innerHTML = `<div class="empty-state">কমেন্ট লোড হয়নি: ${esc(err.message)}</div>`;
+  }
 }
 
 $("feed").addEventListener("click", (e) => {
@@ -111,13 +116,13 @@ $("feed").addEventListener("click", (e) => {
 
 $("commentForm").onsubmit = async (e) => {
   e.preventDefault();
-  const body = $("commentBody").value.trim();
-  if (!body || !activePostId) return;
+  const commentText = $("commentBody").value.trim();
+  if (!commentText || !activePostId) return;
 
   const r = await fetch(`${API}/comments`, {
     method: "POST",
     headers: { ...H, Prefer: "return=representation" },
-    body: JSON.stringify({ post_id: activePostId, body })
+    body: JSON.stringify({ post_id: activePostId, body: commentText })
   });
   const data = await r.json();
   if (!r.ok) return alert("কমেন্ট হয়নি: " + (data?.message || `HTTP ${r.status}`));
