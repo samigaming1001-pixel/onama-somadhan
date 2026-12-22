@@ -9,6 +9,126 @@ const H = {
 
 const $ = (id) => document.getElementById(id);
 
+const I18N = {
+  bn: {
+    toggleBtn: "EN",
+    siteTitle: "অনামা সমাধান",
+    tagline: "No Identity. No Judgment. Just Humanity.",
+    newPostBtn: "+ সমস্যা লিখুন",
+    heroTitle: "একজনের সমস্যা, হাজার মানুষের সমাধান।",
+    heroSub: "কোনো অ্যাকাউন্ট, নাম বা পরিচয় ছাড়াই মনের কথা বলুন — অন্যরা আপনাকে আন্তরিকভাবে পরামর্শ দেবে।",
+    searchPh: "শিরোনাম, বিবরণ বা ক্যাটাগরি দিয়ে খুঁজুন...",
+    tabLatest: "সর্বশেষ (Latest)",
+    tabTrending: "ট্রেন্ডিং (Trending)",
+    tabDiscussed: "সর্বাধিক আলোচিত",
+    postModalTitle: "আপনার সমস্যা শেয়ার করুন",
+    postDescLabel: "বিস্তারিত বিবরণ *",
+    postDescPh: "আপনার সমস্যাটি খোলামেলা লিখুন। কোনো ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) দেবেন না।",
+    submitPostBtn: "অনামাভাবে পোস্ট করুন",
+    commentsHeading: "মতামত ও সমাধান",
+    replyNoticeText: "একটি কমেন্টে রিপ্লাই দিচ্ছেন",
+    cancelReplyBtn: "বাতিল",
+    commentBodyPh: "পরিচয় গোপন রেখে সাহায্য বা পরামর্শ লিখুন...",
+    submitCommentBtn: "মতামত দিন",
+    reportTitle: "রিপোর্ট করুন",
+    reportReasonLabel: "কারণ *",
+    reportDetailsLabel: "বিস্তারিত (ঐচ্ছিক)",
+    reportDetailsPh: "সংক্ষেপে লিখুন কেন রিপোর্ট করছেন...",
+    submitReportBtn: "রিপোর্ট জমা দিন",
+    loadingPosts: "লোড হচ্ছে...",
+    noPosts: "কোনো পোস্ট পাওয়া যায়নি।",
+    failedLoadPosts: "পোস্ট লোড হয়নি: ",
+    loadingComments: "কমেন্ট লোড হচ্ছে...",
+    noComments: "এখনো কোনো কমেন্ট নেই।",
+    failedLoadComments: "কমেন্ট লোড হয়নি: ",
+    commentsBtn: "মতামত দেখুন / দিন",
+    replyBtn: "রিপ্লাই",
+    reportBtn: "রিপোর্ট",
+    enterDesc: "সমস্যার বিবরণ লিখুন।",
+    failedPost: "পোস্ট হয়নি: ",
+    writeComment: "মতামত লিখুন।",
+    openPostFirst: "আগে একটি পোস্ট খুলুন।",
+    failedComment: "কমেন্ট হয়নি: ",
+    selectReason: "কারণ নির্বাচন করুন।",
+    reportSubmitted: "রিপোর্ট জমা হয়েছে।",
+    failedReport: "রিপোর্ট হয়নি: ",
+    cats: {
+      All: "সব",
+      Education: "Education",
+      Business: "Business",
+      "Job & Career": "Job & Career",
+      "Family Problems": "Family",
+      Relationship: "Relationship",
+      Technology: "Technology",
+      "Financial Problems": "Financial",
+      "Local Problems": "Local",
+      "Social Problems": "Social",
+      "Other Problems": "Other",
+    },
+    locale: "bn-BD",
+  },
+  en: {
+    toggleBtn: "বাংলা",
+    siteTitle: "Onama Somadhan",
+    tagline: "No Identity. No Judgment. Just Humanity.",
+    newPostBtn: "+ Share Problem",
+    heroTitle: "One person's problem, thousands of solutions.",
+    heroSub: "Speak freely with no account, name, or identity — others will help you sincerely.",
+    searchPh: "Search by title, description, or category...",
+    tabLatest: "Latest",
+    tabTrending: "Trending",
+    tabDiscussed: "Most Discussed",
+    postModalTitle: "Share Your Problem",
+    postDescLabel: "Detailed Description *",
+    postDescPh: "Describe your problem openly. Do not share personal info (name, phone, address).",
+    submitPostBtn: "Post Anonymously",
+    commentsHeading: "Comments & Solutions",
+    replyNoticeText: "Replying to a comment",
+    cancelReplyBtn: "Cancel",
+    commentBodyPh: "Write helpful advice anonymously...",
+    submitCommentBtn: "Post Comment",
+    reportTitle: "Report",
+    reportReasonLabel: "Reason *",
+    reportDetailsLabel: "Details (Optional)",
+    reportDetailsPh: "Briefly explain why you are reporting...",
+    submitReportBtn: "Submit Report",
+    loadingPosts: "Loading posts...",
+    noPosts: "No posts found.",
+    failedLoadPosts: "Failed to load posts: ",
+    loadingComments: "Loading comments...",
+    noComments: "No comments yet.",
+    failedLoadComments: "Failed to load comments: ",
+    commentsBtn: "Comments",
+    replyBtn: "Reply",
+    reportBtn: "Report",
+    enterDesc: "Please enter a problem description.",
+    failedPost: "Failed to post: ",
+    writeComment: "Please write a comment.",
+    openPostFirst: "Please open a post first.",
+    failedComment: "Failed to post comment: ",
+    selectReason: "Please select a reason.",
+    reportSubmitted: "Report submitted.",
+    failedReport: "Failed to submit report: ",
+    cats: {
+      All: "All",
+      Education: "Education",
+      Business: "Business",
+      "Job & Career": "Job & Career",
+      "Family Problems": "Family",
+      Relationship: "Relationship",
+      Technology: "Technology",
+      "Financial Problems": "Financial",
+      "Local Problems": "Local",
+      "Social Problems": "Social",
+      "Other Problems": "Other",
+    },
+    locale: "en-US",
+  },
+};
+
+let lang = localStorage.getItem("lang") === "en" ? "en" : "bn";
+const t = (key) => I18N[lang][key] ?? I18N.bn[key] ?? key;
+
 let posts = [];
 let activeTab = "latest";
 let activeCategory = "All";
@@ -31,6 +151,43 @@ function openM(id) {
 function closeM(id) {
   const el = $(id);
   if (el) el.classList.add("hidden");
+}
+
+function applyLangUI() {
+  document.documentElement.lang = lang;
+  const toggle = $("langToggle");
+  if (toggle) toggle.textContent = t("toggleBtn");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (k && I18N[lang][k] !== undefined) el.textContent = I18N[lang][k];
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const k = el.getAttribute("data-i18n-placeholder");
+    if (k && I18N[lang][k] !== undefined) el.setAttribute("placeholder", I18N[lang][k]);
+  });
+
+  const tabMap = {
+    latest: "tabLatest",
+    trending: "tabTrending",
+    discussed: "tabDiscussed",
+  };
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const key = tabMap[btn.dataset.tab];
+    if (key) btn.textContent = t(key);
+  });
+
+  document.querySelectorAll("#categoryBar .cat-chip").forEach((chip) => {
+    const cat = chip.dataset.cat;
+    if (cat && I18N[lang].cats[cat]) chip.textContent = I18N[lang].cats[cat];
+  });
+
+  renderPosts();
+  if (activePostId && !$("detailModal")?.classList.contains("hidden")) {
+    const post = posts.find((p) => String(p.id) === String(activePostId));
+    openComments(activePostId, post?.description || "");
+  }
 }
 
 async function apiJson(path, opts = {}) {
@@ -71,7 +228,7 @@ function renderPosts() {
   });
 
   if (!filtered.length) {
-    feed.innerHTML = `<div class="empty-state">No posts found.</div>`;
+    feed.innerHTML = `<div class="empty-state">${esc(t("noPosts"))}</div>`;
     return;
   }
 
@@ -80,13 +237,13 @@ function renderPosts() {
       (p) => `
       <article class="post-card" data-id="${esc(p.id)}">
         <div class="post-top">
-          <span class="badge badge-cat">${esc(p.category || "General")}</span>
-          <span class="post-time">${p.created_at ? new Date(p.created_at).toLocaleDateString("bn-BD") : ""}</span>
+          <span class="badge badge-cat">${esc(I18N[lang].cats[p.category] || p.category || "General")}</span>
+          <span class="post-time">${p.created_at ? new Date(p.created_at).toLocaleDateString(t("locale")) : ""}</span>
         </div>
         <p class="post-desc">${esc(p.description || p.title || "")}</p>
         <div class="post-actions">
-          <button type="button" class="btn-comment" data-open-id="${esc(p.id)}">Comments</button>
-          <button type="button" class="btn-report" data-report-id="${esc(p.id)}">Report</button>
+          <button type="button" class="btn-comment" data-open-id="${esc(p.id)}">${esc(t("commentsBtn"))}</button>
+          <button type="button" class="btn-report" data-report-type="post" data-report-id="${esc(p.id)}">${esc(t("reportBtn"))}</button>
         </div>
       </article>
     `
@@ -96,7 +253,7 @@ function renderPosts() {
 
 async function loadPosts() {
   const feed = $("feed");
-  if (feed) feed.innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
+  if (feed) feed.innerHTML = `<div class="empty-state">${esc(t("loadingPosts"))}</div>`;
 
   try {
     const rows = await apiJson(`/posts?select=*&order=created_at.desc&limit=50`);
@@ -104,7 +261,7 @@ async function loadPosts() {
     renderPosts();
   } catch (err) {
     if (feed) {
-      feed.innerHTML = `<div class="empty-state">Failed to load posts: ${esc(err.message)}</div>`;
+      feed.innerHTML = `<div class="empty-state">${esc(t("failedLoadPosts"))}${esc(err.message)}</div>`;
     }
   }
 }
@@ -114,13 +271,14 @@ async function openComments(postId, text = "") {
   const post = posts.find((p) => String(p.id) === String(postId));
 
   if ($("detailMeta")) {
-    $("detailMeta").textContent = post?.category || "Post";
+    const cat = post?.category || "Post";
+    $("detailMeta").textContent = I18N[lang].cats[cat] || cat;
   }
   if ($("detailContent")) {
     $("detailContent").innerHTML = `<p class="post-desc">${esc(text || post?.description || "")}</p>`;
   }
   if ($("commentsList")) {
-    $("commentsList").innerHTML = `<div class="empty-state">Loading comments...</div>`;
+    $("commentsList").innerHTML = `<div class="empty-state">${esc(t("loadingComments"))}</div>`;
   }
   if ($("replyParentId")) $("replyParentId").value = "";
   if ($("replyNotice")) $("replyNotice").classList.add("hidden");
@@ -139,21 +297,24 @@ async function openComments(postId, text = "") {
               (c) => `
               <div class="comment-item">
                 <p>${esc(c.body || c.content || "")}</p>
-                <small>${c.created_at ? new Date(c.created_at).toLocaleString("bn-BD") : ""}</small>
+                <div class="comment-meta">
+                  <small>${c.created_at ? new Date(c.created_at).toLocaleString(t("locale")) : ""}</small>
+                  <button type="button" class="link-btn" data-reply-id="${esc(c.id)}">${esc(t("replyBtn"))}</button>
+                  <button type="button" class="link-btn danger" data-report-type="comment" data-report-id="${esc(c.id)}">${esc(t("reportBtn"))}</button>
+                </div>
               </div>
             `
             )
             .join("")
-        : `<div class="empty-state">No comments yet.</div>`;
+        : `<div class="empty-state">${esc(t("noComments"))}</div>`;
     }
   } catch (err) {
     if ($("commentsList")) {
-      $("commentsList").innerHTML = `<div class="empty-state">Failed to load comments: ${esc(err.message)}</div>`;
+      $("commentsList").innerHTML = `<div class="empty-state">${esc(t("failedLoadComments"))}${esc(err.message)}</div>`;
     }
   }
 }
 
-// Theme toggle
 const savedTheme = localStorage.getItem("theme") || "light";
 document.documentElement.setAttribute("data-theme", savedTheme);
 $("themeToggle")?.addEventListener("click", () => {
@@ -163,8 +324,18 @@ $("themeToggle")?.addEventListener("click", () => {
   localStorage.setItem("theme", next);
 });
 
-// Modals open/close
+$("langToggle")?.addEventListener("click", () => {
+  lang = lang === "bn" ? "en" : "bn";
+  localStorage.setItem("lang", lang);
+  applyLangUI();
+});
+
 $("openPostModal")?.addEventListener("click", () => openM("postModal"));
+
+$("cancelReplyBtn")?.addEventListener("click", () => {
+  if ($("replyParentId")) $("replyParentId").value = "";
+  if ($("replyNotice")) $("replyNotice").classList.add("hidden");
+});
 
 document.addEventListener("click", (e) => {
   const closeTarget = e.target.closest("[data-close]");
@@ -173,10 +344,20 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  const replyBtn = e.target.closest("[data-reply-id]");
+  if (replyBtn) {
+    if ($("replyParentId")) $("replyParentId").value = replyBtn.dataset.replyId;
+    if ($("replyNotice")) $("replyNotice").classList.remove("hidden");
+    $("commentBody")?.focus();
+    return;
+  }
+
   const reportBtn = e.target.closest("[data-report-id]");
   if (reportBtn) {
     e.stopPropagation();
-    if ($("reportTargetType")) $("reportTargetType").value = "post";
+    if ($("reportTargetType")) {
+      $("reportTargetType").value = reportBtn.dataset.reportType || "post";
+    }
     if ($("reportTargetId")) $("reportTargetId").value = reportBtn.dataset.reportId;
     openM("reportModal");
     return;
@@ -198,7 +379,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Tabs & Category
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -219,11 +399,10 @@ $("categoryBar")?.addEventListener("click", (e) => {
 
 $("searchInput")?.addEventListener("input", renderPosts);
 
-// Create Post
 $("postForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const desc = ($("postDesc")?.value || "").trim();
-  if (!desc) return alert("Please enter a problem description.");
+  if (!desc) return alert(t("enterDesc"));
 
   const btn = $("submitPostBtn");
   if (btn) btn.disabled = true;
@@ -241,24 +420,20 @@ $("postForm")?.addEventListener("submit", async (e) => {
     closeM("postModal");
     await loadPosts();
   } catch (err) {
-    alert("Failed to post: " + err.message);
+    alert(t("failedPost") + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
 });
 
-// Create Comment
 $("commentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = ($("commentBody")?.value || "").trim();
-  if (!body) return alert("Please write a comment.");
-  if (!activePostId) return alert("Please open a post first.");
+  if (!body) return alert(t("writeComment"));
+  if (!activePostId) return alert(t("openPostFirst"));
 
   const parentVal = ($("replyParentId")?.value || "").trim();
-  const payload = {
-    post_id: activePostId,
-    body,
-  };
+  const payload = { post_id: activePostId, body };
   if (parentVal) payload.parent_id = parentVal;
 
   const btn = $("submitCommentBtn");
@@ -277,13 +452,12 @@ $("commentForm")?.addEventListener("submit", async (e) => {
     const post = posts.find((p) => String(p.id) === String(activePostId));
     await openComments(activePostId, post?.description || "");
   } catch (err) {
-    alert("Failed to post comment: " + err.message);
+    alert(t("failedComment") + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
 });
 
-// Report Submit
 $("reportForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const targetType = $("reportTargetType")?.value || "post";
@@ -291,7 +465,7 @@ $("reportForm")?.addEventListener("submit", async (e) => {
   const reason = $("reportReason")?.value || "";
   const details = ($("reportDetails")?.value || "").trim();
 
-  if (!targetId || !reason) return alert("Please select a reason.");
+  if (!targetId || !reason) return alert(t("selectReason"));
 
   try {
     await apiJson("/reports", {
@@ -306,10 +480,11 @@ $("reportForm")?.addEventListener("submit", async (e) => {
     });
     if ($("reportDetails")) $("reportDetails").value = "";
     closeM("reportModal");
-    alert("Report submitted.");
+    alert(t("reportSubmitted"));
   } catch (err) {
-    alert("Failed to submit report: " + err.message);
+    alert(t("failedReport") + err.message);
   }
 });
 
+applyLangUI();
 loadPosts();
