@@ -20,4 +20,95 @@
       </div>
       <div class="header-actions">
         <button id="langToggle" type="button" class="icon-btn" title="Switch Language">EN</button>
-        <button id="themeToggle" type="button
+        <button id="themeToggle" type="button" class="icon-btn" title="Dark/Light Mode" aria-label="Theme Toggle">🌓</button>
+        <button id="openPostModal" type="button" class="btn btn-primary" data-i18n="newPostBtn">+ সমস্যা লিখুন</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h2 data-i18n="heroTitle">একজনের সমস্যা, হাজার মানুষের সমাধান।</h2>
+      <p data-i18n="heroSub">কোনো অ্যাকাউন্ট, নাম বা পরিচয় ছাড়াই মনের কথা বলুন — অন্যরা আপনাকে আন্তরিকভাবে পরামর্শ দেবে।</p>
+    </section>
+
+    <!-- Search -->
+    <section class="search-wrap">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        data-i18n-placeholder="searchPh"
+        placeholder="শিরোনাম, বিবরণ বা ক্যাটাগরি দিয়ে খুঁজুন..."
+      />
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" aria-label="Feed Tabs">
+      <button type="button" class="tab-btn active" data-tab="latest">সর্বশেষ (Latest)</button>
+      <button type="button" class="tab-btn" data-tab="trending">ট্রেন্ডিং (Trending)</button>
+      <button type="button" class="tab-btn" data-tab="discussed">সর্বাধিক আলোচিত</button>
+    </nav>
+
+    <!-- Categories -->
+    <div id="categoryBar" class="categories" aria-label="Categories">
+      <button type="button" class="cat-chip active" data-cat="All">সব</button>
+      <button type="button" class="cat-chip" data-cat="Education">Education</button>
+      <button type="button" class="cat-chip" data-cat="Business">Business</button>
+      <button type="button" class="cat-chip" data-cat="Job & Career">Job &amp; Career</button>
+      <button type="button" class="cat-chip" data-cat="Family Problems">Family</button>
+      <button type="button" class="cat-chip" data-cat="Relationship">Relationship</button>
+      <button type="button" class="cat-chip" data-cat="Technology">Technology</button>
+      <button type="button" class="cat-chip" data-cat="Financial Problems">Financial</button>
+      <button type="button" class="cat-chip" data-cat="Local Problems">Local</button>
+      <button type="button" class="cat-chip" data-cat="Social Problems">Social</button>
+      <button type="button" class="cat-chip" data-cat="Other Problems">Other</button>
+    </div>
+
+    <!-- Posts Feed -->
+    <section id="feed" class="feed">
+      <div class="empty-state">লোড হচ্ছে...</div>
+    </section>
+  </main>
+
+  <!-- Create Post Modal -->
+  <div id="postModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="postModalTitle">আপনার সমস্যা শেয়ার করুন</h3>
+        <button type="button" class="icon-btn" data-close="postModal">✕</button>
+      </div>
+      <form id="postForm">
+        <div class="field">
+          <label for="postDesc" data-i18n="postDescLabel">বিস্তারিত বিবরণ *</label>
+          <textarea
+            id="postDesc"
+            required
+            data-i18n-placeholder="postDescPh"
+            placeholder="আপনার সমস্যাটি খোলামেলা লিখুন। কোনো ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) দেবেন না।"
+          ></textarea>
+        </div>
+        <button id="submitPostBtn" type="submit" class="btn btn-primary" style="width:100%;" data-i18n="submitPostBtn">অনামাভাবে পোস্ট করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post Detail & Comments Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="detailMeta" class="badge badge-cat">Category</span>
+        <button type="button" class="icon-btn" data-close="detailModal">✕</button>
+      </div>
+      <div id="detailContent"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+      <h4 data-i18n="commentsHeading">মতামত ও সমাধান</h4>
+      <form id="commentForm" style="margin-top:10px;">
+        <input id="replyParentId" type="hidden" value="" />
+        <div id="replyNotice" class="hidden" style="font-size:0.8rem;color:var(--primary);margin-bottom:6px;">
+          <span data-i18n="replyNoticeText">একটি কমেন্টে রিপ্লাই দিচ্ছেন</span> &nbsp;
+          <button type="button" id="cancelReplyBtn" class="link-btn danger" data-i18n="cancelReplyBtn">বাতিল</button>
+        
