@@ -84,3 +84,45 @@ $("postForm").onsubmit = async (e) => {
 };
 
 loadPosts();
+let activePostId = null;
+
+async function openComments(postId, text) {
+  activePostId = postId;
+  $("detailContent").innerHTML = `<p class="post-desc">${esc(text || "")}</p>`;
+  $("commentsList").innerHTML = "লোড হচ্ছে...";
+  openM("detailModal");
+
+  const r = await fetch(
+    `${API}/comments?post_id=eq.${encodeURIComponent(postId)}&select=id,body,created_at&order=created_at.asc`,
+    { headers: H }
+  );
+  const rows = await r.json();
+  $("commentsList").innerHTML = Array.isArray(rows) && rows.length
+    ? rows.map((c) => `<div class="comment-item">${esc(c.body)}</div>`).join("")
+    : `<div class="empty-state">এখনো কোনো কমেন্ট নেই।</div>`;
+}
+
+$("feed").addEventListener("click", (e) => {
+  const card = e.target.closest(".post-card");
+  if (!card) return;
+  const post = posts.find((p) => String(p.id) === String(card.dataset.id));
+  if (post) openComments(post.id, post.description);
+});
+
+$("commentForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = $("commentBody").value.trim();
+  if (!body || !activePostId) return;
+
+  const r = await fetch(`${API}/comments`, {
+    method: "POST",
+    headers: { ...H, Prefer: "return=representation" },
+    body: JSON.stringify({ post_id: activePostId, body })
+  });
+  const data = await r.json();
+  if (!r.ok) return alert("কমেন্ট হয়নি: " + (data?.message || `HTTP ${r.status}`));
+
+  $("commentBody").value = "";
+  const post = posts.find((p) => String(p.id) === String(activePostId));
+  await openComments(activePostId, post?.description);
+};
