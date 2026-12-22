@@ -164,9 +164,11 @@
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bindUI);
       } else {
-        bindUI();
+        ();
       }
     })();
   </script>
+<script src="./js/config.js"></script>
+<script src="./js/app.js"></script>
 </body>
 
