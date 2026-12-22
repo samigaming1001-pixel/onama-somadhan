@@ -71,7 +71,7 @@ function renderPosts() {
   });
 
   if (!filtered.length) {
-    feed.innerHTML = `<div class="empty-state">কোনো পোস্ট পাওয়া যায়নি।</div>`;
+    feed.innerHTML = `<div class="empty-state">No posts found.</div>`;
     return;
   }
 
@@ -85,8 +85,8 @@ function renderPosts() {
         </div>
         <p class="post-desc">${esc(p.description || p.title || "")}</p>
         <div class="post-actions">
-          <button type="button" class="btn-comment" data-open-id="${esc(p.id)}">মতামত দেখুন / দিন</button>
-          <button type="button" class="btn-report" data-report-id="${esc(p.id)}">রিপোর্ট</button>
+          <button type="button" class="btn-comment" data-open-id="${esc(p.id)}">Comments</button>
+          <button type="button" class="btn-report" data-report-id="${esc(p.id)}">Report</button>
         </div>
       </article>
     `
@@ -98,20 +98,13 @@ async function loadPosts() {
   const feed = $("feed");
   if (feed) feed.innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
 
-  const order =
-    activeTab === "discussed"
-      ? "created_at.desc"
-      : activeTab === "trending"
-      ? "created_at.desc"
-      : "created_at.desc";
-
   try {
-    const rows = await apiJson(`/posts?select=*&order=${order}&limit=50`);
+    const rows = await apiJson(`/posts?select=*&order=created_at.desc&limit=50`);
     posts = Array.isArray(rows) ? rows : [];
     renderPosts();
   } catch (err) {
     if (feed) {
-      feed.innerHTML = `<div class="empty-state">পোস্ট লোড হয়নি: ${esc(err.message)}</div>`;
+      feed.innerHTML = `<div class="empty-state">Failed to load posts: ${esc(err.message)}</div>`;
     }
   }
 }
@@ -127,7 +120,7 @@ async function openComments(postId, text = "") {
     $("detailContent").innerHTML = `<p class="post-desc">${esc(text || post?.description || "")}</p>`;
   }
   if ($("commentsList")) {
-    $("commentsList").innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
+    $("commentsList").innerHTML = `<div class="empty-state">Loading comments...</div>`;
   }
   if ($("replyParentId")) $("replyParentId").value = "";
   if ($("replyNotice")) $("replyNotice").classList.add("hidden");
@@ -151,11 +144,11 @@ async function openComments(postId, text = "") {
             `
             )
             .join("")
-        : `<div class="empty-state">এখনো কোনো কমেন্ট নেই।</div>`;
+        : `<div class="empty-state">No comments yet.</div>`;
     }
   } catch (err) {
     if ($("commentsList")) {
-      $("commentsList").innerHTML = `<div class="empty-state">কমেন্ট লোড হয়নি: ${esc(err.message)}</div>`;
+      $("commentsList").innerHTML = `<div class="empty-state">Failed to load comments: ${esc(err.message)}</div>`;
     }
   }
 }
@@ -230,7 +223,7 @@ $("searchInput")?.addEventListener("input", renderPosts);
 $("postForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const desc = ($("postDesc")?.value || "").trim();
-  if (!desc) return alert("সমস্যার বিবরণ লিখুন");
+  if (!desc) return alert("Please enter a problem description.");
 
   const btn = $("submitPostBtn");
   if (btn) btn.disabled = true;
@@ -248,7 +241,7 @@ $("postForm")?.addEventListener("submit", async (e) => {
     closeM("postModal");
     await loadPosts();
   } catch (err) {
-    alert("পোস্ট হয়নি: " + err.message);
+    alert("Failed to post: " + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -258,8 +251,8 @@ $("postForm")?.addEventListener("submit", async (e) => {
 $("commentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = ($("commentBody")?.value || "").trim();
-  if (!body) return alert("মতামত লিখুন");
-  if (!activePostId) return alert("আগে একটি পোস্ট খুলুন");
+  if (!body) return alert("Please write a comment.");
+  if (!activePostId) return alert("Please open a post first.");
 
   const parentVal = ($("replyParentId")?.value || "").trim();
   const payload = {
@@ -284,7 +277,7 @@ $("commentForm")?.addEventListener("submit", async (e) => {
     const post = posts.find((p) => String(p.id) === String(activePostId));
     await openComments(activePostId, post?.description || "");
   } catch (err) {
-    alert("কমেন্ট হয়নি: " + err.message);
+    alert("Failed to post comment: " + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -298,7 +291,7 @@ $("reportForm")?.addEventListener("submit", async (e) => {
   const reason = $("reportReason")?.value || "";
   const details = ($("reportDetails")?.value || "").trim();
 
-  if (!targetId || !reason) return alert("কারণ নির্বাচন করুন");
+  if (!targetId || !reason) return alert("Please select a reason.");
 
   try {
     await apiJson("/reports", {
@@ -313,9 +306,9 @@ $("reportForm")?.addEventListener("submit", async (e) => {
     });
     if ($("reportDetails")) $("reportDetails").value = "";
     closeM("reportModal");
-    alert("রিপোর্ট জমা হয়েছে।");
+    alert("Report submitted.");
   } catch (err) {
-    alert("রিপোর্ট হয়নি: " + err.message);
+    alert("Failed to submit report: " + err.message);
   }
 });
 
