@@ -4,14 +4,181 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>অনামা সমাধান — No Identity. No Judgment. Just Humanity.</title>
+  <meta name="description" content="বাংলাদেশের মানুষের জন্য পরিচয় গোপন রেখে সমস্যা শেয়ার ও সমাধান পাওয়ার প্ল্যাটফর্ম। One Person's Problem, Thousands of People's Solutions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <header id="app-header">
-    <h1>অনামা সমাধান</h1>
-    <p>No Identity. No Judgment. Just Humanity.</p>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>অনামা সমাধান</h1>
+        <p>No Identity. No Judgment. Just Humanity.</p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" title="Dark/Light Mode" aria-label="Theme Toggle">🌙</button>
+        <button id="openPostModal" class="btn btn-primary">+ সমস্যা লিখুন</button>
+      </div>
+    </div>
   </header>
-  <main id="app">Step 1B সফল — এখন আমরা Database এবং UI বানাব।</main>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h2>একজনের সমস্যা, হাজার মানুষের সমাধান।</h2>
+      <p>কোনো অ্যাকাউন্ট, নাম বা পরিচয় ছাড়াই মনের কথা বলুন — অন্যরা আপনাকে আন্তরিকভাবে পরামর্শ দেবে।</p>
+    </section>
+
+    <!-- Search -->
+    <section class="search-wrap">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="শিরোনাম, বিবরণ বা ক্যাটাগরি দিয়ে খুঁজুন..."
+      />
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" aria-label="Feed Tabs">
+      <button class="tab-btn active" data-tab="latest">সর্বশেষ (Latest)</button>
+      <button class="tab-btn" data-tab="trending">ট্রেন্ডিং (Trending)</button>
+      <button class="tab-btn" data-tab="discussed">সর্বাধিক আলোচিত</button>
+    </nav>
+
+    <!-- Categories -->
+    <div id="categoryBar" class="categories" aria-label="Categories">
+      <button class="cat-chip active" data-cat="All">সব</button>
+      <button class="cat-chip" data-cat="Education">Education</button>
+      <button class="cat-chip" data-cat="Job & Career">Job &amp; Career</button>
+      <button class="cat-chip" data-cat="Business">Business</button>
+      <button class="cat-chip" data-cat="Family Problems">Family</button>
+      <button class="cat-chip" data-cat="Relationship">Relationship</button>
+      <button class="cat-chip" data-cat="Technology">Technology</button>
+      <button class="cat-chip" data-cat="Financial Problems">Financial</button>
+      <button class="cat-chip" data-cat="Local Problems">Local</button>
+      <button class="cat-chip" data-cat="Social Problems">Social</button>
+      <button class="cat-chip" data-cat="Other Problems">Other</button>
+    </div>
+
+    <!-- Posts Feed -->
+    <section id="feed" class="feed">
+      <div class="empty-state">লোড হচ্ছে...</div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container">
+      <p><strong>অনামা সমাধান</strong> — No Identity. No Judgment. Just Humanity.</p>
+      <p style="margin-top:6px;">
+        <a href="./privacy.html">Privacy Policy</a> &nbsp;|&nbsp;
+        <a href="./admin.html">Admin</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Create Post Modal -->
+  <div id="postModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>আপনার সমস্যা শেয়ার করুন</h3>
+        <button class="icon-btn" data-close="postModal">✕</button>
+      </div>
+      <form id="postForm">
+        <div class="field">
+          <label for="postTitle">সমস্যার শিরোনাম *</label>
+          <input id="postTitle" type="text" required minlength="5" maxlength="140" placeholder="সংক্ষেপে সমস্যাটি লিখুন..." />
+        </div>
+        <div class="field">
+          <label for="postCategory">ক্যাটাগরি *</label>
+          <select id="postCategory" required>
+            <option value="">বাছাই করুন</option>
+            <option value="Education">Education</option>
+            <option value="Job & Career">Job &amp; Career</option>
+            <option value="Business">Business</option>
+            <option value="Family Problems">Family Problems</option>
+            <option value="Relationship">Relationship</option>
+            <option value="Technology">Technology</option>
+            <option value="Financial Problems">Financial Problems</option>
+            <option value="Local Problems">Local Problems</option>
+            <option value="Social Problems">Social Problems</option>
+            <option value="Other Problems">Other Problems</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="postLocation">এলাকা/জেলা (ঐচ্ছিক)</label>
+          <input id="postLocation" type="text" maxlength="80" placeholder="যেমন: ঢাকা, সিলেট, চট্টগ্রাম..." />
+        </div>
+        <div class="field">
+          <label for="postDesc">বিস্তারিত বিবরণ *</label>
+          <textarea id="postDesc" required minlength="15" maxlength="4000" placeholder="আপনার সমস্যাটি খোলামেলা লিখুন। কোনো ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) দেবেন না।"></textarea>
+        </div>
+        <button id="submitPostBtn" type="submit" class="btn btn-primary" style="width:100%;">অনামাভাবে পোস্ট করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post Detail & Comments Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="detailMeta" class="badge badge-cat">Category</span>
+        <button class="icon-btn" data-close="detailModal">✕</button>
+      </div>
+      <div id="detailContent"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+      <h4>মতামত ও সমাধান</h4>
+      <form id="commentForm" style="margin-top:10px;">
+        <input id="replyParentId" type="hidden" value="" />
+        <div id="replyNotice" class="hidden" style="font-size:0.8rem;color:var(--primary);margin-bottom:6px;">
+          একটি কমেন্টে রিপ্লাই দিচ্ছেন &nbsp;<button type="button" id="cancelReply" class="link-btn danger">বাতিল</button>
+        </div>
+        <div class="field">
+          <textarea id="commentBody" required minlength="2" maxlength="2000" placeholder="পরিচয় গোপন রেখে সাহায্য বা পরামর্শ লিখুন..."></textarea>
+        </div>
+        <button id="submitCommentBtn" type="submit" class="btn btn-primary">মতামত দিন</button>
+      </form>
+
+      <div id="commentsList" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>রিপোর্ট করুন</h3>
+        <button class="icon-btn" data-close="reportModal">✕</button>
+      </div>
+      <form id="reportForm">
+        <input id="reportTargetType" type="hidden" />
+        <input id="reportTargetId" type="hidden" />
+        <div class="field">
+          <label for="reportReason">কারণ *</label>
+          <select id="reportReason" required>
+            <option value="Spam">Spam</option>
+            <option value="Abuse">Abuse</option>
+            <option value="Harassment">Harassment</option>
+            <option value="Fake Information">Fake Information</option>
+            <option value="Personal Info">ব্যক্তিগত তথ্য প্রকাশ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reportDetails">বিস্তারিত (ঐচ্ছিক)</label>
+          <textarea id="reportDetails" maxlength="500" placeholder="সংক্ষেপে লিখুন কেন রিপোর্ট করছেন..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">রিপোর্ট জমা দিন</button>
+      </form>
+    </div>
+  </div>
+
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
