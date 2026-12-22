@@ -111,4 +111,62 @@
         <div id="replyNotice" class="hidden" style="font-size:0.8rem;color:var(--primary);margin-bottom:6px;">
           <span data-i18n="replyNoticeText">একটি কমেন্টে রিপ্লাই দিচ্ছেন</span> &nbsp;
           <button type="button" id="cancelReplyBtn" class="link-btn danger" data-i18n="cancelReplyBtn">বাতিল</button>
-        
+          <script src="./js/config.js?v=20261222_5"></script>
+  <script src="./js/app.js?v=20261222_5"></script>
+  <script>
+    (function () {
+      function bindUI() {
+        var langBtn = document.getElementById("langToggle");
+        var themeBtn = document.getElementById("themeToggle");
+        var postBtn = document.getElementById("openPostModal");
+        var postModal = document.getElementById("postModal");
+
+        if (langBtn && !langBtn.dataset.uiBound) {
+          langBtn.dataset.uiBound = "1";
+          langBtn.addEventListener("click", function () {
+            var cur = localStorage.getItem("lang") === "en" ? "en" : "bn";
+            var next = cur === "bn" ? "en" : "bn";
+            localStorage.setItem("lang", next);
+            document.documentElement.lang = next;
+            langBtn.textContent = next === "en" ? "বাংলা" : "EN";
+          });
+        }
+
+        if (themeBtn && !themeBtn.dataset.uiBound) {
+          themeBtn.dataset.uiBound = "1";
+          themeBtn.addEventListener("click", function () {
+            var cur = document.documentElement.getAttribute("data-theme") || "light";
+            var next = cur === "light" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
+          });
+        }
+
+        if (postBtn && postModal && !postBtn.dataset.uiBound) {
+          postBtn.dataset.uiBound = "1";
+          postBtn.addEventListener("click", function () {
+            postModal.classList.remove("hidden");
+          });
+        }
+
+        if (!document.body.dataset.closeBound) {
+          document.body.dataset.closeBound = "1";
+          document.addEventListener("click", function (e) {
+            var closeEl = e.target.closest("[data-close]");
+            if (closeEl) {
+              var target = document.getElementById(closeEl.getAttribute("data-close"));
+              if (target) target.classList.add("hidden");
+            }
+          });
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindUI);
+      } else {
+        bindUI();
+      }
+    })();
+  </script>
+</body>
+
