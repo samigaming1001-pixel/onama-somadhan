@@ -4,7 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Onama Somadhan</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261222_5" />
+  <link rel="stylesheet" href="./css/style.css?v=20261222_6" />
+  <style>
+    .hidden { display: none !important; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fb;
+      color: #111827;
+    }
+    html[data-theme="dark"] body {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .topbar { border-bottom: 1px solid rgba(148, 163, 184, 0.25); }
+    .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { font-weight: 700; text-decoration: none; color: inherit; }
+    .actions { display: flex; gap: 8px; }
+    .btn, .icon-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #94a3b8; cursor: pointer; }
+    .btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    html[data-theme="dark"] .modal-card {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+    textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #94a3b8; }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -45,11 +90,11 @@
         <button type="button" data-close="detailModal" class="icon-btn">&times;</button>
       </div>
       <div id="detailContent"></div>
-      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <hr style="border:none;border-top:1px solid rgba(148,163,184,0.3);margin:16px 0;" />
       <h4 data-i18n="commentsHeading">মতামত ও সমাধান</h4>
       <form id="commentForm" style="margin-top:10px;">
         <input id="replyParentId" type="hidden" value="" />
-        <div id="replyNotice" class="hidden" style="font-size:0.8rem;color:var(--primary);margin-bottom:6px;">
+        <div id="replyNotice" class="hidden" style="font-size:0.8rem;color:#2563eb;margin-bottom:6px;">
           <span data-i18n="replyNoticeText">একটি কমেন্টে রিপ্লাই দিচ্ছেন</span> &nbsp;
           <button type="button" id="cancelReplyBtn" class="link-btn danger" data-i18n="cancelReplyBtn">বাতিল</button>
         </div>
@@ -59,8 +104,8 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=20261222_5"></script>
-  <script src="./js/app.js?v=20261222_5"></script>
+  <script src="./js/config.js?v=20261222_6"></script>
+  <script src="./js/app.js?v=20261222_6"></script>
   <script>
     (function () {
       function bindUI() {
