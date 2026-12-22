@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — অনামা সমাধান</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>অনামা সমাধান</h1>
+        <p>Privacy Policy</p>
+      </div>
+      <a href="./index.html" class="btn btn-ghost">← হোমে ফিরুন</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding:20px 14px 60px;">
+    <article class="hero">
+      <h2>গোপনীয়তা নীতি (Privacy Policy)</h2>
+      <p><strong>No Identity. No Judgment. Just Humanity.</strong></p>
+
+      <h3 style="margin-top:16px;">১. কোনো অ্যাকাউন্ট নেই</h3>
+      <p>অনামা সমাধান-এ Sign Up, Sign In, নাম, ইমেইল, ফোন নম্বর বা প্রোফাইল ছবি প্রয়োজন হয় না।</p>
+
+      <h3 style="margin-top:14px;">২. পোস্ট মালিকানা ও Local Storage</h3>
+      <p>আপনি যে পোস্টটি করবেন, সেটি "Solved" হিসেবে চিহ্নিত করার জন্য ব্রাউজারে একটি র‍্যান্ডম টোকেন তৈরি হয় এবং ডাটাবেসে শুধু তার SHA-256 হ্যাশ রাখা হয়। থিম (Dark/Light) ও স্প্যাম-বিরোধী কুলডাউনের জন্য <code>localStorage</code> ব্যবহৃত হয়।</p>
+
+      <h3 style="margin-top:14px;">৩. IP ও প্রযুক্তিগত তথ্য</h3>
+      <p>সাধারণ পোস্ট বা কমেন্ট টেবিলে সরাসরি আপনার IP ঠিকানা সংরক্ষণ করা হয় না। তবে হোস্টিং/নেটওয়ার্ক স্তরে নিরাপত্তা, DDoS সুরক্ষা ও অপব্যবহার ঠেকাতে সাময়িক প্রযুক্তিগত লগ থাকতে পারে। অ্যাডমিনদেরও প্রয়োজনের অতিরিক্ত ব্যক্তিগত তথ্য দেখার সুযোগ নেই।</p>
+
+      <h3 style="margin-top:14px;">৪. রিপোর্ট ও মডারেট করা</h3>
+      <p>Spam, Abuse, Harassment, Fake Information বা ব্যক্তিগত তথ্য প্রকাশের রিপোর্ট পর্যালোচনা করে অনুপযুক্ত কন্টেন্ট লুকানো বা মুছে ফেলা হতে পারে।</p>
+
+      <h3 style="margin-top:14px;">৫. ভবিষ্যতের বিজ্ঞাপন</h3>
+      <p>ভবিষ্যতে Google AdSense বা স্পন্সর্ড আলোচনা যুক্ত হলে কুকি ও বিজ্ঞাপন নীতির আপডেট এখানে প্রকাশ করা হবে।</p>
+    </article>
+  </main>
+
+  <script>
+    const t = localStorage.getItem("onama_theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+  </script>
+</body>
+</html>
