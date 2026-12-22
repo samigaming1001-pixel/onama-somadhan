@@ -1,2 +1,4 @@
-export const SUPABASE_URL = "https://rzytglhvjsnhxfmqwmkb.supabase.co";
-export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6eXRnbGh2anNuaHhmbXF3bWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjQ0NzcsImV4cCI6MjExMzQ0MDQ3N30.mG6TubJbXydTnk4zukYtBdRSeET3EieuHVNgTj5T3Fc";
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://YOUR_PROJECT_ID.supabase.co",
+  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",
+};
