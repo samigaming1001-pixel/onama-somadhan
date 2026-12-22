@@ -33,13 +33,22 @@ $("openPostModal").onclick = () => openM("postModal");
 async function loadPosts() {
   $("feed").innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
   try {
-    const r = await fetch(`${API}/posts?select=id,title,description,category,location,is_solved,views_count,comments_count,created_at&is_hidden=eq.false&order=created_at.desc&limit=100`, { headers: H });
-    posts = await r.json();
+    const r = await fetch(
+      `${API}/posts?select=id,title,description,category,location,is_solved,views_count,comments_count,created_at&is_hidden=eq.false&order=created_at.desc`,
+      { headers: H }
+    );
+    const data = await r.json();
+    if (!r.ok) {
+      throw new Error(data?.message || data?.hint || `HTTP ${r.status}`);
+    }
+    posts = Array.isArray(data) ? data : [];
     render();
-  } catch {
-    $("feed").innerHTML = `<div class="empty-state">লোড করা যায়নি। config.js চেক করুন।</div>`;
+  } catch (err) {
+    $("feed").innerHTML = `<div class="empty-state">লোড করা যায়নি: ${esc(err.message || "অজানা ত্রুটি")}</div>`;
   }
 }
+
+
 
 function render() {
   let list = posts.filter((p) => (cat === "All" || p.category === cat) && (!q || `${p.title} ${p.description} ${p.category}`.toLowerCase().includes(q)));
