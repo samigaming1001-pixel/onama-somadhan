@@ -90,33 +90,10 @@
         <button class="icon-btn" data-close="postModal">✕</button>
       </div>
       <form id="postForm">
-        <div class="field">
-          <label for="postTitle">সমস্যার শিরোনাম *</label>
-          <input id="postTitle" type="text" required minlength="5" maxlength="140" placeholder="সংক্ষেপে সমস্যাটি লিখুন..." />
-        </div>
-        <div class="field">
-          <label for="postCategory">ক্যাটাগরি *</label>
-          <select id="postCategory" required>
-            <option value="">বাছাই করুন</option>
-            <option value="Education">Education</option>
-            <option value="Job & Career">Job &amp; Career</option>
-            <option value="Business">Business</option>
-            <option value="Family Problems">Family Problems</option>
-            <option value="Relationship">Relationship</option>
-            <option value="Technology">Technology</option>
-            <option value="Financial Problems">Financial Problems</option>
-            <option value="Local Problems">Local Problems</option>
-            <option value="Social Problems">Social Problems</option>
-            <option value="Other Problems">Other Problems</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="postLocation">এলাকা/জেলা (ঐচ্ছিক)</label>
-          <input id="postLocation" type="text" maxlength="80" placeholder="যেমন: ঢাকা, সিলেট, চট্টগ্রাম..." />
-        </div>
+
         <div class="field">
           <label for="postDesc">বিস্তারিত বিবরণ *</label>
-          <textarea id="postDesc" required minlength="15" maxlength="4000" placeholder="আপনার সমস্যাটি খোলামেলা লিখুন। কোনো ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) দেবেন না।"></textarea>
+          <textarea id="postDesc"   placeholder="আপনার সমস্যাটি খোলামেলা লিখুন। কোনো ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) দেবেন না।"></textarea>
         </div>
         <button id="submitPostBtn" type="submit" class="btn btn-primary" style="width:100%;">অনামাভাবে পোস্ট করুন</button>
       </form>
