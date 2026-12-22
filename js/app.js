@@ -117,17 +117,34 @@ $("feed").addEventListener("click", (e) => {
 $("commentForm").onsubmit = async (e) => {
   e.preventDefault();
   const commentText = $("commentBody").value.trim();
-  if (!commentText || !activePostId) return;
+  if (!commentText) return alert("কমেন্ট লিখুন");
+  if (!activePostId) return alert("আগে একটি পোস্টে ক্লিক করুন");
 
-  const r = await fetch(`${API}/comments`, {
-    method: "POST",
-    headers: { ...H, Prefer: "return=representation" },
-    body: JSON.stringify({ post_id: activePostId, body: commentText })
-  });
-  const data = await r.json();
-  if (!r.ok) return alert("কমেন্ট হয়নি: " + (data?.message || `HTTP ${r.status}`));
+  const btn = $("submitCommentBtn");
+  if (btn) btn.disabled = true;
 
-  $("commentBody").value = "";
-  const post = posts.find((p) => String(p.id) === String(activePostId));
-  await openComments(activePostId, post?.description);
+  try {
+    const r = await fetch(`${API}/comments`, {
+      method: "POST",
+      headers: { ...H, Prefer: "return=representation" },
+      body: JSON.stringify({
+        post_id: activePostId,
+        body: commentText
+      })
+    });
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch {}
+    if (!r.ok) {
+      throw new Error(data?.message || data?.details || text || `HTTP ${r.status}`);
+    }
+
+    $("commentBody").value = "";
+    const post = posts.find((p) => String(p.id) === String(activePostId));
+    await openComments(activePostId, post?.description);
+  } catch (err) {
+    alert("কমেন্ট হয়নি: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 };
