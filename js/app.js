@@ -1,150 +1,322 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
-const API = `${SUPABASE_URL}/rest/v1`;
+const API = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1`;
 const H = {
   apikey: SUPABASE_ANON_KEY,
   Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-  "Content-Type": "application/json"
+  "Content-Type": "application/json",
 };
 
 const $ = (id) => document.getElementById(id);
-const esc = (s = "") =>
-  String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
 let posts = [];
+let activeTab = "latest";
+let activeCategory = "All";
+let activePostId = null;
 
-function setTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  localStorage.setItem("onama_theme", t);
-  $("themeToggle").textContent = t === "dark" ? "☀️" : "🌙";
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
-setTheme(localStorage.getItem("onama_theme") || "dark");
-$("themeToggle").onclick = () =>
-  setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 
-const openM = (id) => $(id).classList.remove("hidden");
-const closeM = (id) => $(id).classList.add("hidden");
-document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => closeM(b.dataset.close)));
-$("openPostModal").onclick = () => openM("postModal");
+function openM(id) {
+  const el = $(id);
+  if (el) el.classList.remove("hidden");
+}
 
-async function loadPosts() {
-  $("feed").innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
+function closeM(id) {
+  const el = $(id);
+  if (el) el.classList.add("hidden");
+}
+
+async function apiJson(path, opts = {}) {
+  const res = await fetch(`${API}${path}`, {
+    ...opts,
+    headers: { ...H, ...(opts.headers || {}) },
+  });
+  const text = await res.text();
+  let data = null;
   try {
-    const r = await fetch(
-      `${API}/posts?select=id,description,created_at&is_hidden=eq.false&order=created_at.desc`,
-      { headers: H }
-    );
-    const data = await r.json();
-    if (!r.ok) throw new Error(data?.message || `HTTP ${r.status}`);
-    posts = Array.isArray(data) ? data : [];
-    render();
-  } catch (err) {
-    $("feed").innerHTML = `<div class="empty-state">লোড করা যায়নি: ${esc(err.message)}</div>`;
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
   }
+  if (!res.ok) {
+    const msg =
+      (data && (data.message || data.details || data.error)) ||
+      (typeof data === "string" && data) ||
+      `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
 }
 
-function render() {
-  if (!posts.length) {
-    $("feed").innerHTML = `<div class="empty-state">কোনো পোস্ট নেই।</div>`;
+function renderPosts() {
+  const feed = $("feed");
+  if (!feed) return;
+
+  const q = ($("searchInput")?.value || "").trim().toLowerCase();
+  const filtered = posts.filter((p) => {
+    if (p.is_hidden) return false;
+    const catMatch =
+      activeCategory === "All" ||
+      String(p.category || "").toLowerCase() === activeCategory.toLowerCase();
+    const text = `${p.title || ""} ${p.description || ""} ${p.category || ""}`.toLowerCase();
+    const qMatch = !q || text.includes(q);
+    return catMatch && qMatch;
+  });
+
+  if (!filtered.length) {
+    feed.innerHTML = `<div class="empty-state">কোনো পোস্ট পাওয়া যায়নি।</div>`;
     return;
   }
-  $("feed").innerHTML = posts
+
+  feed.innerHTML = filtered
     .map(
       (p) => `
-      <article class="post-card">
-        <p class="post-desc">${esc(p.description || "")}</p>
-      </article>`
+      <article class="post-card" data-id="${esc(p.id)}">
+        <div class="post-top">
+          <span class="badge badge-cat">${esc(p.category || "General")}</span>
+          <span class="post-time">${p.created_at ? new Date(p.created_at).toLocaleDateString("bn-BD") : ""}</span>
+        </div>
+        <p class="post-desc">${esc(p.description || p.title || "")}</p>
+        <div class="post-actions">
+          <button type="button" class="btn-comment" data-open-id="${esc(p.id)}">মতামত দেখুন / দিন</button>
+          <button type="button" class="btn-report" data-report-id="${esc(p.id)}">রিপোর্ট</button>
+        </div>
+      </article>
+    `
     )
     .join("");
 }
 
-$("postForm").onsubmit = async (e) => {
+async function loadPosts() {
+  const feed = $("feed");
+  if (feed) feed.innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
+
+  const order =
+    activeTab === "discussed"
+      ? "created_at.desc"
+      : activeTab === "trending"
+      ? "created_at.desc"
+      : "created_at.desc";
+
+  try {
+    const rows = await apiJson(`/posts?select=*&order=${order}&limit=50`);
+    posts = Array.isArray(rows) ? rows : [];
+    renderPosts();
+  } catch (err) {
+    if (feed) {
+      feed.innerHTML = `<div class="empty-state">পোস্ট লোড হয়নি: ${esc(err.message)}</div>`;
+    }
+  }
+}
+
+async function openComments(postId, text = "") {
+  activePostId = postId;
+  const post = posts.find((p) => String(p.id) === String(postId));
+
+  if ($("detailMeta")) {
+    $("detailMeta").textContent = post?.category || "Post";
+  }
+  if ($("detailContent")) {
+    $("detailContent").innerHTML = `<p class="post-desc">${esc(text || post?.description || "")}</p>`;
+  }
+  if ($("commentsList")) {
+    $("commentsList").innerHTML = `<div class="empty-state">লোড হচ্ছে...</div>`;
+  }
+  if ($("replyParentId")) $("replyParentId").value = "";
+  if ($("replyNotice")) $("replyNotice").classList.add("hidden");
+
+  openM("detailModal");
+
+  try {
+    const rows = await apiJson(
+      `/comments?post_id=eq.${encodeURIComponent(postId)}&is_hidden=eq.false&select=*&order=created_at.asc`
+    );
+    const list = Array.isArray(rows) ? rows : [];
+    if ($("commentsList")) {
+      $("commentsList").innerHTML = list.length
+        ? list
+            .map(
+              (c) => `
+              <div class="comment-item">
+                <p>${esc(c.body || c.content || "")}</p>
+                <small>${c.created_at ? new Date(c.created_at).toLocaleString("bn-BD") : ""}</small>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="empty-state">এখনো কোনো কমেন্ট নেই।</div>`;
+    }
+  } catch (err) {
+    if ($("commentsList")) {
+      $("commentsList").innerHTML = `<div class="empty-state">কমেন্ট লোড হয়নি: ${esc(err.message)}</div>`;
+    }
+  }
+}
+
+// Theme toggle
+const savedTheme = localStorage.getItem("theme") || "light";
+document.documentElement.setAttribute("data-theme", savedTheme);
+$("themeToggle")?.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  const next = cur === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("theme", next);
+});
+
+// Modals open/close
+$("openPostModal")?.addEventListener("click", () => openM("postModal"));
+
+document.addEventListener("click", (e) => {
+  const closeTarget = e.target.closest("[data-close]");
+  if (closeTarget) {
+    closeM(closeTarget.getAttribute("data-close"));
+    return;
+  }
+
+  const reportBtn = e.target.closest("[data-report-id]");
+  if (reportBtn) {
+    e.stopPropagation();
+    if ($("reportTargetType")) $("reportTargetType").value = "post";
+    if ($("reportTargetId")) $("reportTargetId").value = reportBtn.dataset.reportId;
+    openM("reportModal");
+    return;
+  }
+
+  const openBtn = e.target.closest("[data-open-id]");
+  if (openBtn) {
+    const id = openBtn.dataset.openId;
+    const post = posts.find((p) => String(p.id) === String(id));
+    openComments(id, post?.description || "");
+    return;
+  }
+
+  const card = e.target.closest(".post-card");
+  if (card && !e.target.closest("button")) {
+    const id = card.dataset.id;
+    const post = posts.find((p) => String(p.id) === String(id));
+    openComments(id, post?.description || "");
+  }
+});
+
+// Tabs & Category
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab || "latest";
+    loadPosts();
+  });
+});
+
+$("categoryBar")?.addEventListener("click", (e) => {
+  const chip = e.target.closest(".cat-chip");
+  if (!chip) return;
+  document.querySelectorAll(".cat-chip").forEach((c) => c.classList.remove("active"));
+  chip.classList.add("active");
+  activeCategory = chip.dataset.cat || "All";
+  renderPosts();
+});
+
+$("searchInput")?.addEventListener("input", renderPosts);
+
+// Create Post
+$("postForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const description = $("postDesc").value.trim();
-  if (!description) return alert("কিছু লিখুন");
+  const desc = ($("postDesc")?.value || "").trim();
+  if (!desc) return alert("সমস্যার বিবরণ লিখুন");
 
   const btn = $("submitPostBtn");
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
+
   try {
-    const r = await fetch(`${API}/posts`, {
+    await apiJson("/posts", {
       method: "POST",
-      headers: { ...H, Prefer: "return=representation" },
-      body: JSON.stringify({ description })
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        category: activeCategory === "All" ? "Other Problems" : activeCategory,
+        description: desc,
+      }),
     });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data?.message || `HTTP ${r.status}`);
-    $("postForm").reset();
+    if ($("postDesc")) $("postDesc").value = "";
     closeM("postModal");
     await loadPosts();
   } catch (err) {
     alert("পোস্ট হয়নি: " + err.message);
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
-};
-
-loadPosts();
-let activePostId = null;
-
-async function openComments(postId, text) {
-  activePostId = postId;
-  $("detailContent").innerHTML = `<p class="post-desc">${esc(text || "")}</p>`;
-  $("commentsList").innerHTML = "লোড হচ্ছে...";
-  openM("detailModal");
-
-  try {
-    const r = await fetch(
-      `${API}/comments?post_id=eq.${encodeURIComponent(postId)}&select=*&order=created_at.asc`,
-      { headers: H }
-    );
-    const rows = await r.json();
-    if (!r.ok) throw new Error(rows?.message || `HTTP ${r.status}`);
-    $("commentsList").innerHTML = Array.isArray(rows) && rows.length
-      ? rows.map((c) => `<div class="comment-item">${esc(c.body ?? c.content ?? "")}</div>`).join("")
-      : `<div class="empty-state">এখনো কোনো কমেন্ট নেই।</div>`;
-  } catch (err) {
-    $("commentsList").innerHTML = `<div class="empty-state">কমেন্ট লোড হয়নি: ${esc(err.message)}</div>`;
-  }
-}
-
-$("feed").addEventListener("click", (e) => {
-  const card = e.target.closest(".post-card");
-  if (!card) return;
-  const post = posts.find((p) => String(p.id) === String(card.dataset.id));
-  if (post) openComments(post.id, post.description);
 });
 
-$("commentForm").onsubmit = async (e) => {
+// Create Comment
+$("commentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const commentText = $("commentBody").value.trim();
-  if (!commentText) return alert("কমেন্ট লিখুন");
-  if (!activePostId) return alert("আগে একটি পোস্টে ক্লিক করুন");
+  const body = ($("commentBody")?.value || "").trim();
+  if (!body) return alert("মতামত লিখুন");
+  if (!activePostId) return alert("আগে একটি পোস্ট খুলুন");
+
+  const parentVal = ($("replyParentId")?.value || "").trim();
+  const payload = {
+    post_id: activePostId,
+    body,
+  };
+  if (parentVal) payload.parent_id = parentVal;
 
   const btn = $("submitCommentBtn");
   if (btn) btn.disabled = true;
 
   try {
-    const r = await fetch(`${API}/comments`, {
+    await apiJson("/comments", {
       method: "POST",
-      headers: { ...H, Prefer: "return=representation" },
-      body: JSON.stringify({
-        post_id: activePostId,
-        body: commentText
-      })
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(payload),
     });
-    const text = await r.text();
-    let data = {};
-    try { data = JSON.parse(text); } catch {}
-    if (!r.ok) {
-      throw new Error(data?.message || data?.details || text || `HTTP ${r.status}`);
-    }
+    if ($("commentBody")) $("commentBody").value = "";
+    if ($("replyParentId")) $("replyParentId").value = "";
+    if ($("replyNotice")) $("replyNotice").classList.add("hidden");
 
-    $("commentBody").value = "";
     const post = posts.find((p) => String(p.id) === String(activePostId));
-    await openComments(activePostId, post?.description);
+    await openComments(activePostId, post?.description || "");
   } catch (err) {
     alert("কমেন্ট হয়নি: " + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
-};
+});
+
+// Report Submit
+$("reportForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const targetType = $("reportTargetType")?.value || "post";
+  const targetId = $("reportTargetId")?.value || "";
+  const reason = $("reportReason")?.value || "";
+  const details = ($("reportDetails")?.value || "").trim();
+
+  if (!targetId || !reason) return alert("কারণ নির্বাচন করুন");
+
+  try {
+    await apiJson("/reports", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        target_type: targetType,
+        target_id: targetId,
+        reason,
+        details: details || null,
+      }),
+    });
+    if ($("reportDetails")) $("reportDetails").value = "";
+    closeM("reportModal");
+    alert("রিপোর্ট জমা হয়েছে।");
+  } catch (err) {
+    alert("রিপোর্ট হয়নি: " + err.message);
+  }
+});
+
+loadPosts();
